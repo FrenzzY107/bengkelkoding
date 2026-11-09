@@ -6,25 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up(): void
-    {
-        Schema::table('users', function (Blueprint $table) {
-            $table->unsignedBigInteger('id_poli')
-                ->nullable()
-                ->after('no_hp');
-
-            $table->foreign('id_poli')
-                ->references('id')
-                ->on('poli')
-                ->nullOnDelete();
-        });
-    }
-
-    public function down(): void
-    {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropForeign(['id_poli']);
-            $table->dropColumn('id_poli');
-        });
-    }
+   public function up(): void
+{
+    Schema::table('users', function (Blueprint $table) {
+        $table->foreignId('id_poli')->nullable()->constrained('poli')->cascadeOnDelete();
+    });
+}
+/*
+ * Reverse the migrations.
+ */
+public function down(): void
+{
+    Schema::table('users', function (Blueprint $table) {
+        $table->dropForeign(['id_poli']);
+        $table->dropColumn('id_poli');
+    });
+}
 };

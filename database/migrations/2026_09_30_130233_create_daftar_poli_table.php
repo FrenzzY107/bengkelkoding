@@ -10,20 +10,16 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        if (!Schema::hasTable('daftar_poli')) {
-            Schema::create('daftar_poli', function (Blueprint $table) {
-                $table->id();
-                // Menghubungkan ke tabel 'pasien' (ubah ke 'pasiens' jika nama tabel Anda pasiens)
-                $table->foreignId('id_pasien')->constrained('pasien')->cascadeOnDelete();
-                $table->foreignId('id_jadwal')->constrained('jadwal_periksa')->cascadeOnDelete();
-                $table->text('keluhan');
-                $table->integer('no_antrian');
-                $table->timestamps();
-            });
-        }
-    }
-
+{
+    Schema::create('daftar_poli', function (Blueprint $table) {
+        $table->id();
+        $table->foreignId('id_pasien')->constrained('users')->cascadeOnDelete();
+        $table->foreignId('id_jadwal')->constrained('jadwal_periksa')->cascadeOnDelete();
+        $table->text('keluhan');
+        $table->integer('no_antrian');
+        $table->timestamps();
+    });
+}
     /**
      * Reverse the migrations.
      */

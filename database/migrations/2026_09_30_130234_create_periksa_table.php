@@ -10,19 +10,16 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        if (!Schema::hasTable('jadwal_periksa')) {
-            Schema::create('jadwal_periksa', function (Blueprint $table) {
-                $table->id();
-                // Menggunakan unsignedBigInteger agar tidak memicu error foreign key
-                $table->unsignedBigInteger('id_dokter');
-                $table->enum('hari', ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']);
-                $table->time('jam_mulai');
-                $table->time('jam_selesai');
-                $table->timestamps();
-            });
-        }
-    }
+{
+    Schema::create('periksa', function (Blueprint $table) {
+        $table->id();
+        $table->foreignId('id_daftar_poli')->constrained('daftar_poli')->cascadeOnDelete();
+        $table->dateTime('tgl_periksa');
+        $table->text('catatan')->nullable();
+        $table->integer('biaya_periksa');
+        $table->timestamps();
+    });
+}
 
     /**
      * Reverse the migrations.
