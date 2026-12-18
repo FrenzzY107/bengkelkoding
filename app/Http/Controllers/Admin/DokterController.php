@@ -8,17 +8,24 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
+// Library Export Excel dan PDF
+use App\Exports\DokterExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
+
 class DokterController extends Controller
 {
     public function index()
     {
         $dokters = User::where('role', 'dokter')->with('poli')->get();
+
         return view('admin.dokter.index', compact('dokters'));
     }
 
     public function create()
     {
         $polis = Poli::all();
+
         return view('admin.dokter.create', compact('polis'));
     }
 
@@ -53,6 +60,7 @@ class DokterController extends Controller
     public function edit(User $dokter)
     {
         $polis = Poli::all();
+
         return view('admin.dokter.edit', compact('dokter', 'polis'));
     }
 
@@ -95,5 +103,30 @@ class DokterController extends Controller
         return redirect()->route('dokter.index')
             ->with('message', 'Data Dokter Berhasil dihapus')
             ->with('type', 'success');
+    }
+
+    // ================= EXPORT EXCEL =================
+
+    public function exportExcel()
+    {
+        return Excel::download(
+            new DokterExport,
+            'data-dokter.xlsx'
+        );
+    }
+
+    // ================= EXPORT PDF =================
+
+    public function exportPdf()
+    {
+        $dokters = User::where('role', 'dokter')
+            ->with('poli')
+            ->orderBy('nama')
+            ->get();
+
+        $pdf = Pdf::loadView('admin.dokter.pdf', compact('dokters'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('data-dokter.pdf');
     }
 }

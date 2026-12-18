@@ -7,11 +7,19 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
+// Library Export Excel dan PDF
+use App\Exports\PasienExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
+
 class PasienController extends Controller
 {
     public function index()
     {
-        $pasiens = User::where('role', 'pasien')->with('poli')->get();
+        $pasiens = User::where('role', 'pasien')
+            ->with('poli')
+            ->get();
+
         return view('admin.pasien.index', compact('pasiens'));
     }
 
@@ -41,7 +49,10 @@ class PasienController extends Controller
             'role' => 'pasien',
         ]);
 
-        return redirect()->route('pasien.index')->with('message', 'Data Pasien berhasil di Tambah>')->with('type', 'success');
+        return redirect()
+            ->route('pasien.index')
+            ->with('message', 'Data Pasien berhasil di Tambah>')
+            ->with('type', 'success');
     }
 
     public function edit(User $pasien)
@@ -83,9 +94,36 @@ class PasienController extends Controller
     public function destroy(User $pasien)
     {
         $pasien->delete();
+
         return redirect()
             ->route('pasien.index')
             ->with('message', 'Data Pasien berhasil dihapus')
             ->with('type', 'success');
+    }
+
+
+    // ================= EXPORT EXCEL =================
+
+    public function exportExcel()
+    {
+        return Excel::download(
+            new PasienExport,
+            'data-pasien.xlsx'
+        );
+    }
+
+
+    // ================= EXPORT PDF =================
+
+    public function exportPdf()
+    {
+        $pasiens = User::where('role', 'pasien')
+            ->orderBy('nama')
+            ->get();
+
+        $pdf = Pdf::loadView('admin.pasien.pdf', compact('pasiens'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('data-pasien.pdf');
     }
 }
