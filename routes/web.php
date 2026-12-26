@@ -12,11 +12,14 @@ use App\Http\Controllers\Admin\PasienController;
 use App\Http\Controllers\Admin\ObatController;
 
 // Controller Dokter
+use App\Http\Controllers\Dokter\DashboardController as DokterDashboardController;
 use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
+use App\Http\Controllers\Dokter\AntrianController;
 
 // Controller Pasien
+use App\Http\Controllers\Pasien\DashboardController as PasienDashboardController;
 use App\Http\Controllers\Pasien\PoliController;
 use App\Http\Controllers\Pasien\RiwayatPendaftaranController;
 
@@ -55,11 +58,11 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::middleware(['auth'])->group(function () {
 
-    // Menampilkan halaman profil
+    // Halaman profil
     Route::get('/profile', [ProfileController::class, 'index'])
         ->name('profile.index');
 
-    // Mengubah password
+    // Ubah password
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
         ->name('profile.password.update');
 
@@ -114,16 +117,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     // CRUD ADMIN
     // ==========================
 
-    // CRUD Poli
+    // Manajemen Poli
     Route::resource('polis', AdminPoliController::class);
 
-    // CRUD Dokter
+    // Manajemen Dokter
     Route::resource('dokter', DokterController::class);
 
-    // CRUD Pasien
+    // Manajemen Pasien
     Route::resource('pasien', PasienController::class);
 
-    // CRUD Obat
+    // Manajemen Obat
     Route::resource('obat', ObatController::class);
 
 });
@@ -135,23 +138,29 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
 Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () {
 
-    // Dashboard Pasien
-    Route::get('/dashboard', function () {
-        return view('pasien.dashboard');
-    })->name('pasien.dashboard');
+    // Dashboard Pasien Dinamis
+    Route::get('/dashboard', [PasienDashboardController::class, 'index'])
+        ->name('pasien.dashboard');
 
-    // Pendaftaran Poli
+
+    // ==========================
+    // PENDAFTARAN POLI
+    // ==========================
+
     Route::get('/daftar', [PoliController::class, 'get'])
         ->name('pasien.daftar');
 
     Route::post('/daftar', [PoliController::class, 'submit'])
         ->name('pasien.daftar.submit');
 
-    // Riwayat Pendaftaran Pasien
+
+    // ==========================
+    // RIWAYAT PENDAFTARAN
+    // ==========================
+
     Route::get('/riwayat-pendaftaran', [RiwayatPendaftaranController::class, 'index'])
         ->name('pasien.riwayat.index');
 
-    // Detail Riwayat Pendaftaran Pasien
     Route::get('/riwayat-pendaftaran/{id}', [RiwayatPendaftaranController::class, 'show'])
         ->name('pasien.riwayat.show');
 
@@ -164,25 +173,61 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () 
 
 Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->group(function () {
 
-    // Dashboard Dokter
-    Route::get('/dashboard', function () {
-        return view('dokter.dashboard');
-    })->name('dokter.dashboard');
+    // Dashboard Dokter Dinamis
+    Route::get('/dashboard', [DokterDashboardController::class, 'index'])
+        ->name('dokter.dashboard');
 
-    // CRUD Jadwal Pemeriksaan
+
+    // ==========================
+    // SISTEM ANTRIAN PASIEN
+    // ==========================
+
+    // Panggil dan Panggil Ulang Pasien
+    Route::post('/antrian/{id}/panggil', [
+        AntrianController::class,
+        'panggil'
+    ])
+        ->whereNumber('id')
+        ->name('dokter.antrian.panggil');
+
+
+    // Mulai Pemeriksaan Pasien
+    Route::post('/antrian/{id}/mulai', [
+        AntrianController::class,
+        'mulai'
+    ])
+        ->whereNumber('id')
+        ->name('dokter.antrian.mulai');
+
+
+    // ==========================
+    // JADWAL PEMERIKSAAN
+    // ==========================
+
     Route::resource('jadwal-periksa', JadwalPeriksaController::class);
 
-    // Pemeriksaan Pasien
+
+    // ==========================
+    // PEMERIKSAAN PASIEN
+    // ==========================
+
+    // Daftar Pasien
     Route::get('/periksa-pasien', [PeriksaPasienController::class, 'index'])
         ->name('periksa-pasien.index');
 
+    // Simpan Pemeriksaan
     Route::post('/periksa-pasien', [PeriksaPasienController::class, 'store'])
         ->name('periksa-pasien.store');
 
+    // Form Pemeriksaan
     Route::get('/periksa-pasien/{id}', [PeriksaPasienController::class, 'create'])
         ->name('periksa-pasien.create');
 
-    // Riwayat Pemeriksaan Pasien
+
+    // ==========================
+    // RIWAYAT PEMERIKSAAN PASIEN
+    // ==========================
+
     Route::get('/riwayat-pasien', [RiwayatPasienController::class, 'index'])
         ->name('riwayat-pasien.index');
 
